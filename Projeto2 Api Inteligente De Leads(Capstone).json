@@ -1,0 +1,468 @@
+{
+  "name": "Projeto2 Api Inteligente De Leads(Capstone)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "=smart-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3fd4319a-775e-46c1-91a1-6ef8d356523b",
+      "name": "Webhook",
+      "webhookId": "5e5b411b-db08-49d4-a366-17c6e86008ad"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1f1c6ba-5432-4f5e-b073-69d3e9cc1eca",
+              "name": "nome",
+              "value": "={{ $json.body.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "855c6db3-3da4-4eae-99f8-acfa164a5733",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "55261133-3420-4ae8-b946-1a613978635a",
+              "name": "origem",
+              "value": "={{ $json.body.origem }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "7f2ba5ae-0f11-4b60-961e-e8ffcd83e694",
+      "name": "NormalizadoDados"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1ce040f6-b508-4baf-aff6-8eb5e552653d",
+              "leftValue": "={{ $json.nome }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "fd8f5c2b-7f09-4cea-88d8-6ef4811312f7",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a07aa8e2-8b2f-494a-b817-a337cb1ddc55",
+      "name": "Validaçao"
+    },
+    {
+      "parameters": {
+        "content": "## Recebendo Dados Via Webhook\nNormalizado os dados\n\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 512,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -352
+      ],
+      "id": "67c2076f-f990-4d9c-b92b-2bfb9d2b9ed8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Verificando se os dados obrigatorios sao vazios\nse for vazio retorna 404 para usuario com responsewebhook\nCaso Nao Seja Vazio Faz Um Consulta No agfy pela ver idade pelo nome\n\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 480,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -224
+      ],
+      "id": "29e001c0-415d-4e6d-85ee-bd7fce2dc94f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.agify.io/\n",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.nome }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        672,
+        96
+      ],
+      "id": "721fe334-8a78-461c-a996-bd63e537fc83",
+      "name": "ConsultaIdade",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "##Aplicado a Regra do negocio\nse a idade maior que 30 e do publico alvo recebe uma resposta personalizada\ncaso nao seja, tambem recebe um mensagem personalizada\n\n\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        -256
+      ],
+      "id": "8f835668-95aa-4736-a391-5dcb0c67fe73",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jsonplaceholder.typicode.com/posts",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $('NormalizadoDados').item.json.email }}"
+            },
+            {
+              "name": "origem",
+              "value": "={{ $('NormalizadoDados').item.json.origem }}"
+            },
+            {
+              "name": "score",
+              "value": "alto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "970b815b-b24a-4934-9c18-a5f3b0b58704",
+      "name": "ApiFake",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"status\": \"ok\",\n  \"qualificado\": false,\n  \"motivo\": \"Perfil fora do público alvo\"\n}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "44e88ebf-96d3-4fb7-bc3f-0a574bd88aee",
+      "name": "MensagemParaNaoPublicoAlvo"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"status\": \"ok\",\n  \"qualificado\": true,\n  \"mensagem\": \"Lead encaminhado para CRM\",\n  \"lead_id\": \"{{$json.id}}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "a3d85abe-f383-4f19-8d4b-41992bea2cf9",
+      "name": "MensagemParaOPublicoAlvo"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"status\": \"erro\",\n  \"mensagem\": \"nome e email são obrigatórios\"\n}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "ad946bbd-bcf1-46a4-b229-c74b36fbd296",
+      "name": "Erro"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"erro\",\n  \"mensagem\": \"nome e email são obrigatórios\"\n}\n",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "685dbdd0-a9bd-4ee8-91e0-8f15c7018541",
+      "name": "MensagemErro"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=[\n  {\n    \"status\": \"ok\",\n    \"qualificado\": true,\n    \"mensagem\": \"Lead encaminhado para CRM\",\n    \"lead_id\": \"101\"\n  }\n]",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "d727bbab-9c02-4c5b-b141-3d34ee8a98b9",
+      "name": "RespostaPublicoAlvo"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ok\",\n  \"qualificado\": false,\n  \"motivo\": \"Perfil fora do público alvo\"\n}\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        192
+      ],
+      "id": "9d7ef34e-331f-4fac-b300-a93d748eb856",
+      "name": "RespostaParaPublicoNaoAlvo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "25f3d4f7-5cca-4ad6-a805-53ba88fbe6c4",
+              "leftValue": "={{ $json.age }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        96
+      ],
+      "id": "34254195-b515-4a4a-9b84-9c91a747234f",
+      "name": "NegocioRegra"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "NormalizadoDados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NormalizadoDados": {
+      "main": [
+        [
+          {
+            "node": "Validaçao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validaçao": {
+      "main": [
+        [
+          {
+            "node": "Erro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ConsultaIdade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ConsultaIdade": {
+      "main": [
+        [
+          {
+            "node": "NegocioRegra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ApiFake": {
+      "main": [
+        [
+          {
+            "node": "MensagemParaOPublicoAlvo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MensagemParaNaoPublicoAlvo": {
+      "main": [
+        [
+          {
+            "node": "RespostaParaPublicoNaoAlvo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MensagemParaOPublicoAlvo": {
+      "main": [
+        [
+          {
+            "node": "RespostaPublicoAlvo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erro": {
+      "main": [
+        [
+          {
+            "node": "MensagemErro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NegocioRegra": {
+      "main": [
+        [
+          {
+            "node": "ApiFake",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MensagemParaNaoPublicoAlvo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "e78unEK6QkSs1QIT"
+  },
+  "versionId": "19550169-0a55-46c5-94b4-7adf81fdb0f5",
+  "meta": {
+    "instanceId": "a12ab98ae1e415640182c51db994f08ca8f528ef593a0d5b37116b0626a1e707"
+  },
+  "id": "Fn3h4jvYIyqpwCje",
+  "tags": []
+}

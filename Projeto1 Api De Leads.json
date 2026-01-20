@@ -1,0 +1,307 @@
+{
+  "name": "Projeto1 Api De Leads",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "=leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a3e99f98-234c-46b3-a0d1-9a73513f5a18",
+      "name": "Webhook",
+      "webhookId": "f962e292-6767-4aac-b992-74af8e4c5e3a"
+    },
+    {
+      "parameters": {
+        "content": "## Recebendo Dados Via Webhook\n\nNormalizado Dados\n\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 352,
+        "width": 448
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -192
+      ],
+      "id": "6242e6de-aad7-46de-b1e8-88a6d8987292",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "32f8ea94-6d9e-4261-80ed-cb085fc4cd1c",
+              "name": "Nome",
+              "value": "={{ $json.body.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "3936a1a9-71a0-49ac-8049-eb1244fd8aca",
+              "name": "Email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "2b156b5a-3e1f-45a0-9b20-8720bee33a97",
+              "name": "Origem",
+              "value": "={{ $json.body.origem }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8f73a44d-4c73-40bb-aeb9-d4bfded036a0",
+      "name": "Normalizado Dados"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3c9559e7-82e5-4621-8fdf-0e06fbce5cf8",
+              "leftValue": "={{ $json.Nome }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d3f9a510-aae3-4157-86c9-a0a2cf4388ce",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f3be113c-109a-4b39-9e6c-c12018dc87a5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Status = Erro\nDados Faltando Em Campos Obrigatorios\n[\n  {\n    \"Nome\": null,\n    \"Email\": null,\n    \"Origem\": null\n  }\n]",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "0abcbfff-b9f3-4d44-b09c-d193a3d09e0e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jsonplaceholder.typicode.com/posts",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Name",
+              "value": "={{ $json.Nome }}"
+            },
+            {
+              "name": "Email",
+              "value": "={{ $json.Email }}"
+            },
+            {
+              "name": "Origem",
+              "value": "={{ $json.Origem }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        672,
+        96
+      ],
+      "id": "9f4783df-efad-4e3a-b3dc-8867e5414e5d",
+      "name": "HTTP Request",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Validaçao De Dados \nCaso Haja erro fluxo ir para responsewebohook\nCaso Nao Haja Erro Fluxo Ir Para HttpRequest\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 512,
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -256
+      ],
+      "id": "f0cd663c-f15b-4da2-9a5a-a44bfef93bf0",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"Status\": \"Sucesso\",\n  \"Lead_Id\": \"{{ $json.id }}\",\n  \"Mensgame\" :\"Lead Registrado Com Sucesso\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        96
+      ],
+      "id": "65538b0e-2000-4c12-b41d-7331f77ffcd8",
+      "name": "Confirmaçao Sucesso"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "[\n  {\n    \"Status\": \"Sucesso\",\n    \"Lead_Id\": \"101\",\n    \"Mensgame\": \"Lead Registrado Com Sucesso\"\n  }\n]",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "236166aa-e6be-416e-b15e-2053f5ec832e",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "content": "## Confirmaçao De Sucesso \n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 416,
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -160
+      ],
+      "id": "ba43fdb9-0770-4db8-b0a0-8969974c4fc4",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalizado Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizado Dados": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Confirmaçao Sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmaçao Sucesso": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "e78unEK6QkSs1QIT"
+  },
+  "versionId": "e8c46cc7-632c-4166-93b6-842f6579f1cc",
+  "meta": {
+    "instanceId": "a12ab98ae1e415640182c51db994f08ca8f528ef593a0d5b37116b0626a1e707"
+  },
+  "id": "swgziIAhXtQSYgcs",
+  "tags": []
+}
