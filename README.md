@@ -1,6 +1,6 @@
 # n8n Automation Projects
 
-Este repositório contém projetos de automação e APIs desenvolvidos com **n8n (Community Edition)**, focados em integração de sistemas, orquestração de APIs e tratamento profissional de erros.
+Este repositório contém projetos de automação e APIs desenvolvidos com **n8n (Community Edition)**, focados em integração de sistemas, orquestração de APIs e tratamento de erros.
 
 Os workflows simulam cenários reais de backend orientado a eventos (event-driven), comuns em integrações modernas.
 
@@ -12,7 +12,7 @@ Durante o desenvolvimento, **IA Generativa (ChatGPT)** foi utilizada como **copi
 API para recebimento de leads via Webhook, validação de dados e integração com serviço externo.
 
 ### 🔹 Projeto 2 — API Inteligente de Leads (Capstone)
-API avançada com enriquecimento de dados, regras de decisão, integração estilo CRM e error handling global.
+API avançada com enriquecimento de dados, regras de decisão, integração estilo CRM e Tratamento de erros.
 
 ## Tecnologias e Conceitos
 - n8n (Community Edition)
@@ -20,7 +20,7 @@ API avançada com enriquecimento de dados, regras de decisão, integração esti
 - HTTP Request (integração com APIs externas)
 - Lógica condicional (IF)
 - Normalização de dados
-- Error Handling (Global Error Trigger)
+- Tratamento de erros
 - Arquitetura de workflows
 - IA Generativa como copiloto técnico
 
